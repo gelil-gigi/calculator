@@ -8,12 +8,29 @@ function createElement(data) {
 }
 
 function assign(name) {
-  arra.push(Number(name));
+  if (typeof arra[arra.length - 1] === "number") {
+    arra[arra.length - 1] = Number(String(arra[arra.length - 1]) + name);
+  } else {
+    arra.push(Number(name));
+  }
+
   displayInput();
 }
 
 function sign(name) {
-  arra.push(name);
+  if (
+  arra[arra.length - 1] === "+" ||
+  arra[arra.length - 1] === "-" ||
+  arra[arra.length - 1] === "*" ||
+  arra[arra.length - 1] === "/" ||
+  arra[arra.length - 1] === "%" ||
+  arra[arra.length - 1] === "^"
+){
+ return alert("Please enter a valid expression");
+
+  }
+  else{
+  arra.push(name);}
   displayInput();
 }
 
@@ -53,12 +70,34 @@ const number = [
       sign(this.name);
     },
   },
-
+  {
+    name: "/",
+    callback: function () {
+      sign(this.name);
+    },
+  },
+  {
+    name:"^",
+    callback: function () {
+      sign(this.name);
+    }
+  },
+  {
+    name : "!",
+    callback: function () {
+      sign(this.name);
+    }
+  },
   {
     name: "=",
     callback: () => {
+      if (typeof arra[arra.length - 1] !== "number") {
+        alert("Please enter a valid expression");
+        return;
+      }
+      else{
       displayResult();
-    },
+    }},
   },
 ];
 
@@ -78,17 +117,87 @@ function opperation(num1, num2, opperation) {
       return num1 * num2;
     }
     case "%": {
-      return num1 % num2;
+      return num1 * (num2/100);
+    }
+    case "/": {
+      if (num2 === 0) {
+        return "Error: Division by zero";
+      }
+      else{
+      return num1 / num2;}
     }
     case "=": {
       return result;
     }
+    case "^":{
+      return Math.pow(num1, num2);
+    }
+    case "!":{
+      let factorial = 1;
+      for (let i = 1; i <= num1; i++) {
+        factorial *= i;
+      }
+      return factorial;
+    }
   }
+  }
+  function calculate() {
+
+  for (let i = 0; i < arra.length; i++) {
+    if (arra[i] === "!") {
+      let num = arra[i - 1];
+      let answer = opperation(num, null, "!");
+      arra.splice(i - 1, 2, answer);
+      i--;
+    }
+  }
+
+  for (let i = 0; i < arra.length; i++) {
+    if (arra[i] === "^") {
+      let num1 = arra[i - 1];
+      let num2 = arra[i + 1];
+      let answer = opperation(num1, num2, "^");
+
+      arra.splice(i - 1, 3, answer);
+      i--;
+    }
+  }
+
+  for (let i = 0; i < arra.length; i++) {
+    if (
+      arra[i] === "*" ||
+      arra[i] === "/" ||
+      arra[i] === "%"
+    ) {
+      let num1 = arra[i - 1];
+      let num2 = arra[i + 1];
+      let answer = opperation(num1, num2, arra[i]);
+
+      arra.splice(i - 1, 3, answer);
+      i--;
+    }
+  }
+
+  for (let i = 0; i < arra.length; i++) {
+    if (
+      arra[i] === "+" ||
+      arra[i] === "-"
+    ) {
+      let num1 = arra[i - 1];
+      let num2 = arra[i + 1];
+      let answer = opperation(num1, num2, arra[i]);
+
+      arra.splice(i - 1, 3, answer);
+      i--;
+    }
+  }
+
+  return arra[0];
 }
 
 function displayResult() {
   const results = document.getElementById("results");
-  results.innerHTML = opperation(arra[0], arra[2], arra[1]);
+  results.innerHTML = calculate();
 }
 
 function displayInput() {
@@ -103,4 +212,11 @@ clearButton.addEventListener("click", () => {
   displayInput();
   document.getElementById("results").innerHTML = "";
 });
+
+const backbutton = document.getElementById("x");
+backbutton.addEventListener("click",() => {
+  arra.pop();
+  displayInput();
+
+})
 
